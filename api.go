@@ -5,25 +5,37 @@ import (
 	"net/http"
 )
 
-func mai() {
-	apiMux := http.NewServeMux()
+func registerAPIRoutes(mux *http.ServeMux) {
+	mux.HandleFunc("/api/v1/ping", pingAPIHandler)
+	mux.HandleFunc("/api/v1/greet", greetAPIHandler)
+}
 
-	apiMux.HandleFunc("/v1/ping", func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Content-Type", "text/plain")
-		w.Write([]byte("pong"))
-	})
+func pingAPIHandler(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet {
+		w.Header().Set("Allow", http.MethodGet)
+		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
 
-	apiMux.HandleFunc("/v1/greet", func(w http.ResponseWriter, r *http.Request) {
-		name := r.URL.Query().Get("name")
-		if name == "" {
-			fmt.Fprint(w, "Greetings, Stranger!")
-		} else {
-			fmt.Fprintf(w, "Greetings, %s!", name)
-		}
-	})
+	w.Header().Set("Content-Type", "text/plain")
+	fmt.Fprint(w, "pong")
+}
 
-	mainMux := http.NewServeMux()
-	mainMux.Handle("/api/", http.StripPrefix("/api", apiMux))
+func greetAPIHandler(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet {
+		w.Header().Set("Allow", http.MethodGet)
+		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
 
-	_ = http.ListenAndServe(":8080", mainMux)
+	name := r.URL.Query().Get("name")
+
+	w.Header().Set("Content-Type", "text/plain")
+
+	if name == "" {
+		fmt.Fprint(w, "Greetings, Stranger!")
+		return
+	}
+
+	fmt.Fprintf(w, "Greetings, %s!", name)
 }

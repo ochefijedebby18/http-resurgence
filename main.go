@@ -1,18 +1,25 @@
 package main
 
 import (
-	"fmt"
+	"log"
 	"net/http"
 )
 
 func main() {
-	fmt.Println("program is running")
-	http.HandleFunc("/method-inspector", methodInspector)
-	http.HandleFunc("/echo", echoHandler)
-	http.HandleFunc("/headers", headersHandler)
-	http.HandleFunc("/form", formHandler)
-	http.HandleFunc("/status", statusHandler)
-	http.HandleFunc("/render", renderHandler)
+	log.Println("HTTP Resurgence server is running on :8080")
 
-	http.ListenAndServe(":8080", nil)
+	mux := http.NewServeMux()
+
+	mux.HandleFunc("/method-inspector", methodInspector)
+	mux.HandleFunc("/echo", echoHandler)
+	mux.HandleFunc("/headers", headersHandler)
+	mux.HandleFunc("/form", formHandler)
+	mux.HandleFunc("/status", statusHandler)
+	mux.HandleFunc("/render", renderHandler)
+
+	registerAPIRoutes(mux)
+
+	if err := http.ListenAndServe(":8080", mux); err != nil {
+		log.Fatal("Server failed: ", err)
+	}
 }
